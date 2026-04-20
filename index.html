@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provisions Order Form</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #27ae60; padding-bottom: 10px; }
+        .category-section { margin-bottom: 30px; }
+        .category-title { font-size: 1.4em; color: #27ae60; margin: 20px 0 10px 0; font-weight: bold; background: #eafaf1; padding: 10px; border-radius: 5px; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; flex-wrap: wrap; }
+        .item-name { flex: 1; min-width: 200px; font-weight: 500; }
+        .controls { display: flex; align-items: center; gap: 10px; }
+        select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; background: white; min-width: 130px; }
+        .other-input { padding: 8px; border: 1px solid #27ae60; border-radius: 4px; display: none; width: 150px; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .actions { text-align: center; margin-top: 40px; padding: 20px; background: #f9f9f9; border-radius: 8px; }
+        button { padding: 12px 30px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; color: white; margin: 10px; transition: 0.3s; }
+        .btn-generate { background-color: #3498db; }
+        .btn-generate:hover { background-color: #2980b9; }
+        .btn-download { background-color: #27ae60; }
+        #summary-table { width: 100%; border-collapse: collapse; margin-top: 30px; display: none; background: white; }
+        #summary-table th, #summary-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        #summary-table th { background-color: #2c3e50; color: white; }
+        .cat-row { background-color: #f2f2f2; font-weight: bold; color: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Provisions Order Form</h1>
+    
+    <div id="form-content">
+        </div>
+
+    <div class="actions">
+        <button class="btn-generate" onclick="generateSummary()">Generate Summary Table</button>
+        <button id="download-btn" class="btn-download" style="display:none;" onclick="downloadCSV()">Download CSV for Excel</button>
+    </div>
+
+    <table id="summary-table">
+        <thead>
+            <tr>
+                <th>Category / Item</th>
+                <th>Selected Quantity</th>
+            </tr>
+        </thead>
+        <tbody id="summary-body"></tbody>
+    </table>
+</div>
+
+<script>
+    // Sample data from your PDF
+    const provisionsData = {
+        "Vegetables": [
+            { name: "Babycorn", options: ["1 packet", "2 packets"] },
+            { name: "Beans", options: ["0.5 kg", "1 kg"] },
+            { name: "Beetroot", options: ["3 nos", "4 nos"] },
+            { name: "Bitter gourd (Karela)", options: ["0.5 kg", "1 kg"] },
+            { name: "Broccoli", options: ["1 packet", "2 packets"] }
+        ],
+        "Fruits": [
+            { name: "Avocado", options: ["1 no", "2 nos"] },
+            { name: "Apple", options: ["0.5 kg", "1 kg"] }
+        ],
+        "Staples & Misc": [
+            { name: "Ghee rice", options: ["1 kg", "2 kg"] },
+            { name: "Idly rice", options: ["1 kg", "3 kg", "5 kg"] },
+            { name: "Thordal", options: ["1 kg", "2 kg"] },
+            { name: "Wheat (not powder)", options: ["2 kg", "5 kg"] }
+        ]
+    };
+
+    const container = document.getElementById('form-content');
+
+    // Initialization: Build the form
+    for (const [cat, items] of Object.entries(provisionsData)) {
+        let section = `<div class="category-section">
+                        <div class="category-title">${cat}</div>`;
+        
+        items.forEach((item, index) => {
+            const itemId = `${cat.replace(/\s/g, '')}_${index}`;
+            section += `
+                <div class="item-row">
+                    <span class="item-name">${item.name}</span>
+                    <div class="controls">
+                        <select id="select_${itemId}" onchange="toggleOther('${itemId}')">
+                            <option value="None">None</option>
+                            ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                            <option value="Other">Other...</option>
+                        </select>
+                        <input type="text" id="other_${itemId}" class="other-input" placeholder="Enter quantity...">
+                    </div>
+                </div>`;
+        });
+        section += `</div>`;
+        container.innerHTML += section;
+    }
+
+    // Toggle the "Other" text field
+    function toggleOther(id) {
+        const select = document.getElementById(`select_${id}`);
+        const otherInput = document.getElementById(`other_${id}`);
+        if (select.value === "Other") {
+            otherInput.style.display = "block";
+            otherInput.focus();
+        } else {
+            otherInput.style.display = "none";
+            otherInput.value = ""; // Clear if switched back
+        }
+    }
+
+    function generateSummary() {
+        const body = document.getElementById('summary-body');
+        const table = document.getElementById('summary-table');
+        const dlBtn = document.getElementById('download-btn');
+        body.innerHTML = '';
+        let hasData = false;
+
+        for (const [cat, items] of Object.entries(provisionsData)) {
+            let catRows = '';
+            let itemFoundInCat = false;
+
+            items.forEach((item, index) => {
+                const itemId = `${cat.replace(/\s/g, '')}_${index}`;
+                const select = document.getElementById(`select_${itemId}`);
+                const other = document.getElementById(`other_${itemId}`);
+                
+                let finalValue = select.value;
+                if (finalValue === "Other") {
+                    finalValue = other.value || "Custom (Not Specified)";
+                }
+
+                if (finalValue !== "None") {
+                    itemFoundInCat = true;
+                    hasData = true;
+                    catRows += `<tr><td>${item.name}</td><td>${finalValue}</td></tr>`;
+                }
+            });
+
+            if (itemFoundInCat) {
+                body.innerHTML += `<tr class="cat-row"><td colspan="2">${cat}</td></tr>` + catRows;
+            }
+        }
+
+        if (hasData) {
+            table.style.display = 'table';
+            dlBtn.style.display = 'inline-block';
+            table.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert("Please select at least one item quantity.");
+        }
+    }
+
+    function downloadCSV() {
+        let csv = "Item,Quantity\n";
+        const rows = document.querySelectorAll("#summary-body tr");
+        rows.forEach(row => {
+            const cells = row.querySelectorAll("td");
+            if (cells.length === 2) {
+                csv += `"${cells[0].innerText}","${cells[1].innerText}"\n`;
+            } else if (cells.length === 1) {
+                // This is a category header
+                csv += `"${cells[0].innerText}",\n`;
+            }
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'weekly_provisions_order.csv';
+        a.click();
+    }
+</script>
+
+</body>
+</html>
