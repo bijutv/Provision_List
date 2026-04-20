@@ -1,180 +1,460 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Provisions Order Form</title>
+    <title>Provisions for the Week</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; color: #333; }
-        .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #27ae60; padding-bottom: 10px; }
-        .category-section { margin-bottom: 30px; }
-        .category-title { font-size: 1.4em; color: #27ae60; margin: 20px 0 10px 0; font-weight: bold; background: #eafaf1; padding: 10px; border-radius: 5px; }
-        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; flex-wrap: wrap; }
-        .item-name { flex: 1; min-width: 200px; font-weight: 500; }
-        .controls { display: flex; align-items: center; gap: 10px; }
-        select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; background: white; min-width: 130px; }
-        .other-input { padding: 8px; border: 1px solid #27ae60; border-radius: 4px; display: none; width: 150px; animation: fadeIn 0.3s; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .actions { text-align: center; margin-top: 40px; padding: 20px; background: #f9f9f9; border-radius: 8px; }
-        button { padding: 12px 30px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; color: white; margin: 10px; transition: 0.3s; }
-        .btn-generate { background-color: #3498db; }
-        .btn-generate:hover { background-color: #2980b9; }
-        .btn-download { background-color: #27ae60; }
-        #summary-table { width: 100%; border-collapse: collapse; margin-top: 30px; display: none; background: white; }
-        #summary-table th, #summary-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-        #summary-table th { background-color: #2c3e50; color: white; }
-        .cat-row { background-color: #f2f2f2; font-weight: bold; color: #27ae60; }
+        body, select, input, button, table {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: url('BG.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #333;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.97);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            min-height: 500px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: #1a5e37;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            border-bottom: 3px double #27ae60;
+            padding-bottom: 15px;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.4s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .category-title { 
+            font-size: 1.8em; 
+            margin: 10px 0 20px 0; 
+            font-weight: 600; 
+            padding: 15px; 
+            border-radius: 8px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px; /* Space for the pictures */
+        }
+        
+        .cat-veg { color: #27ae60; background: #eafaf1; }
+        .cat-fruits { color: #c0392b; background: #fdeaea; }
+        .cat-misc { color: #2980b9; background: #ebf5fb; }
+
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .item-label { display: flex; gap: 8px; }
+        
+        select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 140px; }
+        .other-input { padding: 8px; border: 1px solid #27ae60; border-radius: 4px; display: none; width: 150px; margin-left: 5px; }
+
+        .nav-actions { text-align: center; margin-top: 40px; display: flex; justify-content: center; gap: 20px; }
+        
+        button { cursor: pointer; font-weight: bold; transition: 0.3s; border: none; }
+        
+        .btn-nav { background-color: #555; padding: 12px 30px; color: white; border-radius: 30px; }
+        .btn-nav:hover { background-color: #333; }
+
+        /* Updated Submit Button Color */
+        .btn-submit {
+            background-color: #27ae60; /* Emerald Green */
+            padding: 15px 40px;
+            font-size: 1.2em;
+            color: white;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+        .btn-submit:hover { transform: scale(1.05); background-color: #219150; }
+
+        #summary-wrap { display: none; background: white; padding: 30px; border-radius: 12px; }
+        #summary-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 10px;}
+        .summary-title { font-family: 'Playfair Display', serif; font-size: 1.8em; color: #2c3e50; }
+        
+        .btn-share {
+            background-color: #9b59b6;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+        .btn-share img { width: 18px; height: 18px; filter: brightness(0) invert(1); }
+
+        #summary-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        #summary-table th, #summary-table td { border: 1px solid #444; padding: 12px; text-align: left; }
+        #summary-table th { background-color: #f8f8f8; }
+        
+        .sum-cat-veg { background-color: #eafaf1; font-weight: bold; color: #1a5e37; }
+        .sum-cat-fruits { background-color: #fdeaea; font-weight: bold; color: #c0392b; }
+        .sum-cat-misc { background-color: #ebf5fb; font-weight: bold; color: #2980b9; }
+        .total-row { font-weight: bold; background-color: #f2f2f2; }
     </style>
 </head>
+
 <body>
 
-<div class="container">
-    <h1>Provisions Order Form</h1>
-    
-    <div id="form-content">
+    <div class="container" id="main-container">
+        <div id="form-wrapper">
+            <h1>Provisions for the Week</h1>
+            <div id="pages-container"></div>
+            
+            <div class="nav-actions">
+                <button id="btn-prev" class="btn-nav" onclick="changePage(-1)" style="visibility: hidden;">Back</button>
+                <button id="btn-next" class="btn-nav" onclick="changePage(1)">Next</button>
+                <button id="btn-final-submit" class="btn-submit" onclick="showSummary()" style="display: none;">Submit</button>
+            </div>
         </div>
 
-    <div class="actions">
-        <button class="btn-generate" onclick="generateSummary()">Generate Summary Table</button>
-        <button id="download-btn" class="btn-download" style="display:none;" onclick="downloadCSV()">Download CSV for Excel</button>
+        <div id="summary-wrap">
+            <div id="summary-header">
+                <h2 class="summary-title">Provisions List</h2>
+                <button class="btn-share" onclick="shareAsImage()">
+                    <img src="Share Icon-1.png" alt="Share"> Share
+                </button>
+            </div>
+            <p id="timestamp" style="font-size: 0.8em; color: #666; margin-bottom: 15px;"></p>
+            <table id="summary-table">
+                <thead>
+                    <tr>
+                        <th>Items</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+                <tbody id="summary-body"></tbody>
+                <tfoot id="summary-footer"></tfoot>
+            </table>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn-nav" onclick="window.location.reload()">Back to List</button>
+            </div>
+        </div>
     </div>
 
-    <table id="summary-table">
-        <thead>
-            <tr>
-                <th>Category / Item</th>
-                <th>Selected Quantity</th>
-            </tr>
-        </thead>
-        <tbody id="summary-body"></tbody>
-    </table>
-</div>
+    <script>
+        const provisionsData = {
+            "VEGETABLES": [
+                { name: "Babycorn", options: ["1 packet", "2 packets"] },
+                { name: "Beans", options: ["0.5 kg", "1 kg"] },
+                { name: "Beetroot", options: ["3 nos", "4 nos"] },
+                { name: "Bitter gourd (Karela)", options: ["0.5 kg", "1 kg"] },
+                { name: "Brinjal (green)", options: ["0.5 kg", "1 kg"] },
+                { name: "Broccoli", options: ["1 packet", "2 packets"] },
+                { name: "Cabbage (small)", options: ["1 no", "2 nos"] },
+                { name: "Capsicum", options: ["3 nos", "4 nos"] },
+                { name: "Carrot", options: ["0.5 kg", "1 kg"] },
+                { name: "Cauliflower (small)", options: ["1 no", "2 nos"] },
+                { name: "Chinese Cucumber", options: ["4 nos", "5 nos"] },
+                { name: "Chinese Potato (Koorka)", options: ["1 kg", "2 kg"] },
+                { name: "Cloves", options: ["100g", "250g"] },
+                { name: "Coconut", options: ["4 nos", "3 nos"] },
+                { name: "Coriander leaves (Kotambari)", options: ["Rs. 10", "Rs. 20"] },
+                { name: "Cuffs & Collar (Robin)", options: ["2 nos", "4 nos"] },
+                { name: "Curry leaves (Karuve sappu)", options: ["Rs. 10", "Rs. 20"] },
+                { name: "Drumsticks", options: ["1 no.", "2 nos."] },
+                { name: "Elephant foot (Chenaa) - Small", options: ["1 no.", "2 nos."] },
+                { name: "Fennel seeds (Perunjeeragam)", options: ["250g", "500g"] },
+                { name: "Fenugreek (Methi leaves)", options: ["1 bundle", "2 bundles"] },
+                { name: "Garlic", options: ["0.5 kg", "1 kg"] },
+                { name: "Ginger", options: ["0.5 kg", "1 kg"] },
+                { name: "Gooseberry (Nellikaayi)", options: ["1 kg", "2 kg"] },
+                { name: "Green chilies", options: ["250g", "500g"] },
+                { name: "Green peas", options: ["1 kg", "2 kg"] },
+                { name: "Heerekayi (Ridge Gourd)", options: ["0.5 kg", "1 kg"] },
+                { name: "Ivy Gourd (Kovakkai)", options: ["0.5 kg", "1 kg"] },
+                { name: "Lady's finger", options: ["250g", "500g"] },
+                { name: "Lemon", options: ["5 nos", "10 nos"] },
+                { name: "Lettuce", options: ["1 no", "2 nos"] },
+                { name: "Menthya", options: ["100g", "200g"] },
+                { name: "Mint leaves (Pudhina)", options: ["Rs. 10", "Rs. 20"] },
+                { name: "Mushroom", options: ["2 packets", "3 packets"] },
+                { name: "Onion (Big)", options: ["2 kg", "3 kg"] },
+                { name: "Orange Pumpkin (Mathangyaa)", options: ["0.5 kg", "1 kg"] },
+                { name: "Paalak leaves", options: ["1 bundle", "2 bundles"] },
+                { name: "Potato", options: ["1 kg", "2 kg"] },
+                { name: "Purple Cabbage", options: ["1 no.", "2 nos"] },
+                { name: "Radish (Mullangi)", options: ["2 nos", "4 nos"] },
+                { name: "Sambaar Onion (small)", options: ["250g", "500g"] },
+                { name: "Snake gourd (Padolangya)", options: ["1 no", "2 nos"] },
+                { name: "Sweetcorn", options: ["1 packet", "2 packets"] },
+                { name: "Tomato", options: ["1 kg", "2 kg"] },
+                { name: "Vellarikka", options: ["1 no", "2 nos"] },
+                { name: "Velliye Payarr", options: ["250g"] },
+                { name: "Zucchini", options: ["1 no.", "2 nos"] }
+            ],
+            "FRUITS": [
+                { name: "Apple (Red)", options: ["2 nos", "4 nos"] },
+                { name: "Apple (Green)", options: ["2 nos", "4 nos"] },
+                { name: "Avocado", options: ["1 no", "2 nos"] },
+                { name: "Elakki Banana", options: ["1 kg", "2 kg"] },
+                { name: "Grapes (Black - Seedless)", options: ["250g", "500g"] },
+                { name: "Grapes (Green - Seedless)", options: ["250g", "500g"] },
+                { name: "Guava", options: ["4 nos", "6 nos"] },
+                { name: "Kadu mango (small)", options: ["0.5 kg", "1 kg"] },
+                { name: "Mangoes (Alphonso)", options: ["4 nos", "6 nos"] },
+                { name: "Mangoes (Raw)", options: ["2 nos", "4 nos"] },
+                { name: "Musk Melon", options: ["1 no", "2 nos"] },
+                { name: "Nentra Banana", options: ["1 kg", "2 kg"] },
+                { name: "Papaya", options: ["1 no", "2 nos"] },
+                { name: "Ponnakaaya (Raw banana)", options: ["1 no", "2 nos"] },
+                { name: "Pear", options: ["2 nos", "4 nos"] },
+                { name: "Pineapple", options: ["1 no", "2 nos"] },
+                { name: "Pomegranate", options: ["2 nos", "3 nos"] },
+                { name: "Robusta Banana", options: ["2 nos", "3 nos"] },
+                { name: "Sapota", options: ["2 nos", "4 nos"] },
+                { name: "Sweet Orange", options: ["3 nos", "4 nos"] },
+                { name: "Watermelon", options: ["1 no", "2 nos"] }
+            ],
+            "MISC": [
+                { name: "AA battery", options: ["10 nos", "20 nos"] },
+                { name: "Aata", options: ["1 kg", "2 kg"] },
+                { name: "Aloe vera gel", options: ["1 no", "2 nos"] },
+                { name: "Amul cheese strips", options: ["1 packet", "2 packets"] },
+                { name: "Amul Fresh cream", options: ["1 packet", "2 packets"] },
+                { name: "Amul Garlic butter", options: ["1 packet", "2 packets"] },
+                { name: "Amul Unsalted Butter (100 g)", options: ["1 packet", "2 packets"] },
+                { name: "Annapoorna wheat", options: ["1 kg", "2 kg"] },
+                { name: "Bakers Baking powder", options: ["1 packet", "2 packets"] },
+                { name: "Baking soda", options: ["2 packet", "4 packets"] },
+                { name: "Banjara's Kasturi turmeric", options: ["1 no", "2 nos"] },
+                { name: "Bedige chilli", options: ["1 kg", "2 kg"] },
+                { name: "Bhelpuri packet", options: ["1 no", "2 nos"] },
+                { name: "Black Cumin seeds", options: ["100g", "200g"] },
+                { name: "Cappuccino powder", options: ["1 set", "2 sets"] },
+                { name: "Cardamom", options: ["100g", "200g"] },
+                { name: "Channa Dal", options: ["500g", "1 kg"] },
+                { name: "Channa Roasted", options: ["500 g", "1 kg"] },
+                { name: "Chat Masala (50g)", options: ["1 packet", "2 packets"] },
+                { name: "Cheddar cheese", options: ["1 packet", "2 packets"] },
+                { name: "Chicken masala (Eastern)", options: ["1 packet", "2 packets"] },
+                { name: "Colgate Paste (Children)", options: ["1 nos", "2 nos"] },
+                { name: "Chikki (big)", options: ["3 packets", "5 packets"] },
+                { name: "Chukku Kaapi", options: ["5 packets", "10 packets"] },
+                { name: "Cif Cream cleaner", options: ["500 ml", "1 litre"] },
+                { name: "Crystal/ Rock Salt", options: ["2 packet", "4 packets"] },
+                { name: "Cocoa powder", options: ["1 packet", "2 packets"] },
+                { name: "Coconut milk powder", options: ["1 packet", "2 packets"] },
+                { name: "Coconut oil (KPL)", options: ["250g", "500g"] },
+                { name: "Cooking Gingelly oil", options: ["1 litre", "2 litres"] },
+                { name: "Corn flour", options: ["1 packet", "2 packets"] },
+                { name: "Cream Cheese", options: ["1 packet", "2 packets"] },
+                { name: "Cumin seeds (Jeera)", options: ["100g", "200 g"] },
+                { name: "Custard Powder", options: ["1 packet", "2 packets"] },
+                { name: "Cut wheat", options: ["1 kg", "2 kg"] },
+                { name: "Dettol (Big)", options: ["1 no.", "2 nos"] },
+                { name: "Dove Liquid soap", options: ["1 no.", "2 nos"] },
+                { name: "Dove soap", options: ["1 no.", "2 nos"] },
+                { name: "Drawing book", options: ["1 no.", "2 nos"] },
+                { name: "Dry grapes", options: ["250g", "500 g"] },
+                { name: "Eggs", options: ["12 nos", "24 nos", "30 nos"] },
+                { name: "Eno Fruit salt", options: ["1 packet", "2 packets"] },
+                { name: "Everest Kasuri Methi", options: ["1 packet", "2 packets"] },
+                { name: "Finex steel scrub", options: ["1 no.", "2 nos"] },
+                { name: "Funfood Garlic Chilli Dip", options: ["1 no.", "2 nos"] },
+                { name: "Goldwinner Cooking oil", options: ["1 litre", "5 litres"] },
+                { name: "Gram Flour", options: ["1 kg", "2 kg"] },
+                { name: "Hesuru bele", options: ["1 kg", "2 kg"] },
+                { name: "Hit Spray", options: ["1 no.", "2 nos"] },
+                { name: "Idli Rice", options: ["3 kg", "5 kg"] },
+                { name: "India Gate Basamati rice", options: ["1 kg", "2 kg"] },
+                { name: "Jaggery (round)", options: ["4 nos", "6 nos"] },
+                { name: "Jeera rice", options: ["1 packet", "2 packets"] },
+                { name: "Kadala bele", options: ["1 kg", "2 kg"] },
+                { name: "Kerala Wheat Parota", options: ["2 Packets", "3 Packets"] },
+                { name: "Kellogs Muesli (500 g)", options: ["1 packet", "2 packets"] },
+                { name: "Kissan Fruit Jam", options: ["500 g", "700g"] },
+                { name: "Kiwi Drainex", options: ["5 packets", "10 packets"] },
+                { name: "Maggi Noodles", options: ["1 packet", "2 packets"] },
+                { name: "Matta rice (Red)", options: ["1 kg", "2 kg"] },
+                { name: "Mayonnaise", options: ["100g", "250g"] },
+                { name: "Maida", options: ["500 g", "1 kg"] },
+                { name: "Mozzarella cheese", options: ["200 g", "500g"] },
+                { name: "MTR Puliyogre paste", options: ["1 packet", "2 packets"] },
+                { name: "MTR Vermicelli", options: ["1 kg", "2 kg"] },
+                { name: "Mustard Sauce", options: ["250g", "500g"] },
+                { name: "Paalada packet", options: ["1 packet", "2 packets"] },
+                { name: "Pastry Sheets", options: ["1 no", "2 nos"] },
+                { name: "Reynolds Pen", options: ["2 nos", "5 nos"] },
+                { name: "Pizza base", options: ["2 packets", "4 packets"] },
+                { name: "Kitchen Tissue Rolls", options: ["Pack of 4", "Pack of 6"] },
+                { name: "Pril liquid (Big)", options: ["1 litre", "2 litres"] },
+                { name: "Raagi powder", options: ["1 kg", "2 kg"] },
+                { name: "Red Poha", options: ["1 kg", "2 kg"] },
+                { name: "Rice Vinegar", options: ["200 ml", "500 ml"] },
+                { name: "Rin Ala Whitener", options: ["500 ml", "1 litre"] },
+                { name: "Rin cake", options: ["2 nos", "4 nos"] },
+                { name: "Sooji Rava", options: ["1 kg", "2 kg"] },
+                { name: "Soy Dark Sauce", options: ["210g", "250g"] },
+                { name: "Sugar", options: ["1 kg", "2 kg"] },
+                { name: "Peanut butter", options: ["1 no", "2 nos"] },
+                { name: "Sunrise coffee", options: ["1 no", "2 nos"] },
+                { name: "Cling film roll", options: ["1 no", "2 nos"] },
+                { name: "Supriya Vinegar bottle", options: ["2 litres", "4 litres"] },
+                { name: "Surf Excel powder", options: ["1 kg", "2 kg"] },
+                { name: "Tomato ketchup", options: ["1 no", "2 nos"] },
+                { name: "TATA premium Tea", options: ["1 packet", "2 packets"] },
+                { name: "TATA Table salt", options: ["1 kg", "2 kg"] },
+                { name: "Thor Dal", options: ["1 kg", "5 kg"] },
+                { name: "Urud Dal (round)", options: ["1 kg", "2 kg"] },
+                { name: "Vim Cake (Big)", options: ["1 no", "2 nos"] },
+                { name: "Wheat", options: ["1 kg", "2 kg"] },
+                { name: "Wheat noodles", options: ["1 no", "2 nos"] },
+                { name: "Whipping Cream", options: ["50g", "100g"] },
+                { name: "Vanish Stain Remover", options: ["100g", "500g"] }
+            ]
+        };
 
-<script>
-    // Sample data from your PDF
-    const provisionsData = {
-        "Vegetables": [
-            { name: "Babycorn", options: ["1 packet", "2 packets"] },
-            { name: "Beans", options: ["0.5 kg", "1 kg"] },
-            { name: "Beetroot", options: ["3 nos", "4 nos"] },
-            { name: "Bitter gourd (Karela)", options: ["0.5 kg", "1 kg"] },
-            { name: "Broccoli", options: ["1 packet", "2 packets"] }
-        ],
-        "Fruits": [
-            { name: "Avocado", options: ["1 no", "2 nos"] },
-            { name: "Apple", options: ["0.5 kg", "1 kg"] }
-        ],
-        "Staples & Misc": [
-            { name: "Ghee rice", options: ["1 kg", "2 kg"] },
-            { name: "Idly rice", options: ["1 kg", "3 kg", "5 kg"] },
-            { name: "Thordal", options: ["1 kg", "2 kg"] },
-            { name: "Wheat (not powder)", options: ["2 kg", "5 kg"] }
-        ]
-    };
+        let currentPage = 0;
+        const categories = Object.keys(provisionsData);
+        const pagesContainer = document.getElementById('pages-container');
 
-    const container = document.getElementById('form-content');
+        // Added Emoji Icons to the titles
+        const icons = {
+            "VEGETABLES": "🥦 🥕 🌽",
+            "FRUITS": "🍎 🍌 🍇",
+            "MISC": "🥚 🍞 🧴"
+        };
 
-    // Initialization: Build the form
-    for (const [cat, items] of Object.entries(provisionsData)) {
-        let section = `<div class="category-section">
-                        <div class="category-title">${cat}</div>`;
-        
-        items.forEach((item, index) => {
-            const itemId = `${cat.replace(/\s/g, '')}_${index}`;
-            section += `
-                <div class="item-row">
-                    <span class="item-name">${item.name}</span>
-                    <div class="controls">
-                        <select id="select_${itemId}" onchange="toggleOther('${itemId}')">
-                            <option value="None">None</option>
-                            ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
-                            <option value="Other">Other...</option>
-                        </select>
-                        <input type="text" id="other_${itemId}" class="other-input" placeholder="Enter quantity...">
-                    </div>
-                </div>`;
+        categories.forEach((cat, index) => {
+            const catClass = (cat === "Vegetables") ? "cat-veg" : (cat === "Fruits") ? "cat-fruits" : "cat-misc";
+            let pageHtml = `<div class="page" id="page-${index}">
+                                <div class="category-title ${catClass}">
+                                    <span>${icons[cat]}</span>
+                                    <span>${cat}</span>
+                                    <span>${icons[cat]}</span>
+                                </div>`;
+            
+            provisionsData[cat].forEach((item, i) => {
+                const itemId = `${cat.replace(/\s/g, '')}_${i}`;
+                pageHtml += `
+                    <div class="item-row">
+                        <div class="item-label"><span>${i + 1}.</span> <span>${item.name}</span></div>
+                        <div class="controls">
+                            <select id="select_${itemId}" onchange="toggleOther('${itemId}')">
+                                <option value="None">None</option>
+                                ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                                <option value="Other">Other...</option>
+                            </select>
+                            <input type="text" id="other_${itemId}" class="other-input" placeholder="Qty">
+                        </div>
+                    </div>`;
+            });
+            pageHtml += `</div>`;
+            pagesContainer.innerHTML += pageHtml;
         });
-        section += `</div>`;
-        container.innerHTML += section;
-    }
 
-    // Toggle the "Other" text field
-    function toggleOther(id) {
-        const select = document.getElementById(`select_${id}`);
-        const otherInput = document.getElementById(`other_${id}`);
-        if (select.value === "Other") {
-            otherInput.style.display = "block";
-            otherInput.focus();
-        } else {
-            otherInput.style.display = "none";
-            otherInput.value = ""; // Clear if switched back
+        function toggleOther(id) {
+            const select = document.getElementById(`select_${id}`);
+            const otherInput = document.getElementById(`other_${id}`);
+            otherInput.style.display = (select.value === "Other") ? "block" : "none";
         }
-    }
 
-    function generateSummary() {
-        const body = document.getElementById('summary-body');
-        const table = document.getElementById('summary-table');
-        const dlBtn = document.getElementById('download-btn');
-        body.innerHTML = '';
-        let hasData = false;
+        function changePage(step) {
+            document.getElementById(`page-${currentPage}`).classList.remove('active');
+            currentPage += step;
+            document.getElementById(`page-${currentPage}`).classList.add('active');
 
-        for (const [cat, items] of Object.entries(provisionsData)) {
-            let catRows = '';
-            let itemFoundInCat = false;
+            document.getElementById('btn-prev').style.visibility = (currentPage === 0) ? "hidden" : "visible";
+            
+            if (currentPage === categories.length - 1) {
+                document.getElementById('btn-next').style.display = "none";
+                document.getElementById('btn-final-submit').style.display = "inline-block";
+            } else {
+                document.getElementById('btn-next').style.display = "inline-block";
+                document.getElementById('btn-final-submit').style.display = "none";
+            }
+            window.scrollTo(0, 0);
+        }
 
-            items.forEach((item, index) => {
-                const itemId = `${cat.replace(/\s/g, '')}_${index}`;
-                const select = document.getElementById(`select_${itemId}`);
-                const other = document.getElementById(`other_${itemId}`);
+        document.getElementById('page-0').classList.add('active');
+
+        function showSummary() {
+            const body = document.getElementById('summary-body');
+            const footer = document.getElementById('summary-footer');
+            body.innerHTML = '';
+            
+            let totalCount = 0;
+            let hasData = false;
+
+            categories.forEach(cat => {
+                const catSumClass = (cat === "Vegetables") ? "sum-cat-veg" : (cat === "Fruits") ? "sum-cat-fruits" : "sum-cat-misc";
+                let catRows = '';
+                let catCount = 0;
+
+                provisionsData[cat].forEach((item, i) => {
+                    const itemId = `${cat.replace(/\s/g, '')}_${i}`;
+                    const select = document.getElementById(`select_${itemId}`);
+                    let val = (select.value === "Other") ? document.getElementById(`other_${itemId}`).value : select.value;
+                    
+                    if (val && val !== "None") {
+                        catCount++;
+                        totalCount++;
+                        catRows += `<tr><td>${catCount}. ${item.name}</td><td>${val}</td></tr>`;
+                        hasData = true;
+                    }
+                });
                 
-                let finalValue = select.value;
-                if (finalValue === "Other") {
-                    finalValue = other.value || "Custom (Not Specified)";
-                }
-
-                if (finalValue !== "None") {
-                    itemFoundInCat = true;
-                    hasData = true;
-                    catRows += `<tr><td>${item.name}</td><td>${finalValue}</td></tr>`;
+                if (catRows) {
+                    body.innerHTML += `<tr class="${catSumClass}"><td colspan="2">${cat}</td></tr>` + catRows;
                 }
             });
 
-            if (itemFoundInCat) {
-                body.innerHTML += `<tr class="cat-row"><td colspan="2">${cat}</td></tr>` + catRows;
+            if (hasData) {
+                document.getElementById('form-wrapper').style.display = 'none';
+                document.getElementById('summary-wrap').style.display = 'block';
+                footer.innerHTML = `<tr class="total-row"><td>Total orders placed</td><td>${totalCount}</td></tr>`;
+                document.getElementById('timestamp').innerText = "Date: " + new Date().toLocaleString();
+                window.scrollTo(0, 0);
+            } else {
+                alert("You haven't selected any items!");
             }
         }
 
-        if (hasData) {
-            table.style.display = 'table';
-            dlBtn.style.display = 'inline-block';
-            table.scrollIntoView({ behavior: 'smooth' });
-        } else {
-            alert("Please select at least one item quantity.");
+        async function shareAsImage() {
+            const target = document.getElementById('summary-wrap');
+            const shareBtn = document.querySelector('.btn-share');
+            shareBtn.style.visibility = 'hidden';
+
+            const canvas = await html2canvas(target, { scale: 2 });
+            shareBtn.style.visibility = 'visible';
+
+            canvas.toBlob(async (blob) => {
+                const file = new File([blob], 'order.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], title: 'Provisions Order' });
+                    } catch (err) { console.log("Share failed"); }
+                } else {
+                    const link = document.createElement('a');
+                    link.download = 'order.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                }
+            }, 'image/png');
         }
-    }
-
-    function downloadCSV() {
-        let csv = "Item,Quantity\n";
-        const rows = document.querySelectorAll("#summary-body tr");
-        rows.forEach(row => {
-            const cells = row.querySelectorAll("td");
-            if (cells.length === 2) {
-                csv += `"${cells[0].innerText}","${cells[1].innerText}"\n`;
-            } else if (cells.length === 1) {
-                // This is a category header
-                csv += `"${cells[0].innerText}",\n`;
-            }
-        });
-
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'weekly_provisions_order.csv';
-        a.click();
-    }
-</script>
-
+    </script>
 </body>
 </html>
