@@ -58,7 +58,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 15px; /* Space for the pictures */
+            gap: 15px;
         }
         
         .cat-veg { color: #27ae60; background: #eafaf1; }
@@ -71,44 +71,25 @@
         select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 140px; }
         .other-input { padding: 8px; border: 1px solid #27ae60; border-radius: 4px; display: none; width: 150px; margin-left: 5px; }
 
-        .nav-actions { text-align: center; margin-top: 40px; display: flex; justify-content: center; gap: 20px; }
-        
-        button { cursor: pointer; font-weight: bold; transition: 0.3s; border: none; }
-        
-        .btn-nav { background-color: #555; padding: 12px 30px; color: white; border-radius: 30px; }
-        .btn-nav:hover { background-color: #333; }
+        .add-section { margin-top: 30px; padding: 20px; background: #fff; border: 2px dashed #ddd; border-radius: 10px; }
+        .add-controls { display: flex; gap: 10px; margin-top: 10px; }
+        .add-controls input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; flex: 1; }
+        .btn-add { background-color: #f39c12; color: white; padding: 8px 20px; border-radius: 5px; font-weight: bold; }
+        .added-feedback { font-size: 0.85em; color: #27ae60; margin-top: 5px; font-style: italic; min-height: 1.2em; }
 
-        /* Updated Submit Button Color */
-        .btn-submit {
-            background-color: #27ae60; /* Emerald Green */
-            padding: 15px 40px;
-            font-size: 1.2em;
-            color: white;
-            border-radius: 30px;
-            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
-        }
-        .btn-submit:hover { transform: scale(1.05); background-color: #219150; }
+        .nav-actions { text-align: center; margin-top: 40px; display: flex; justify-content: center; gap: 20px; }
+        button { cursor: pointer; font-weight: bold; transition: 0.3s; border: none; }
+        .btn-nav { background-color: #555; padding: 12px 30px; color: white; border-radius: 30px; }
+        .btn-submit { background-color: #27ae60; padding: 15px 40px; font-size: 1.2em; color: white; border-radius: 30px; box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3); }
 
         #summary-wrap { display: none; background: white; padding: 30px; border-radius: 12px; }
         #summary-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 10px;}
         .summary-title { font-family: 'Playfair Display', serif; font-size: 1.8em; color: #2c3e50; }
-        
-        .btn-share {
-            background-color: #9b59b6;
-            color: white;
-            padding: 8px 20px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9em;
-        }
+        .btn-share { background-color: #9b59b6; color: white; padding: 8px 20px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 0.9em; }
         .btn-share img { width: 18px; height: 18px; filter: brightness(0) invert(1); }
-
         #summary-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         #summary-table th, #summary-table td { border: 1px solid #444; padding: 12px; text-align: left; }
         #summary-table th { background-color: #f8f8f8; }
-        
         .sum-cat-veg { background-color: #eafaf1; font-weight: bold; color: #1a5e37; }
         .sum-cat-fruits { background-color: #fdeaea; font-weight: bold; color: #c0392b; }
         .sum-cat-misc { background-color: #ebf5fb; font-weight: bold; color: #2980b9; }
@@ -132,7 +113,7 @@
 
         <div id="summary-wrap">
             <div id="summary-header">
-                <h2 class="summary-title">Provisions List</h2>
+                <h2 class="summary-title">Items to be Ordered</h2>
                 <button class="btn-share" onclick="shareAsImage()">
                     <img src="Share Icon-1.png" alt="Share"> Share
                 </button>
@@ -149,14 +130,14 @@
                 <tfoot id="summary-footer"></tfoot>
             </table>
             <div style="text-align: center; margin-top: 30px;">
-                <button class="btn-nav" onclick="window.location.reload()">Back to List</button>
+                <button class="btn-nav" onclick="window.location.reload()">Back to Form</button>
             </div>
         </div>
     </div>
 
     <script>
         const provisionsData = {
-            "VEGETABLES": [
+            "Vegetables": [
                 { name: "Babycorn", options: ["1 packet", "2 packets"] },
                 { name: "Beans", options: ["0.5 kg", "1 kg"] },
                 { name: "Beetroot", options: ["3 nos", "4 nos"] },
@@ -205,7 +186,7 @@
                 { name: "Velliye Payarr", options: ["250g"] },
                 { name: "Zucchini", options: ["1 no.", "2 nos"] }
             ],
-            "FRUITS": [
+            "Fruits": [
                 { name: "Apple (Red)", options: ["2 nos", "4 nos"] },
                 { name: "Apple (Green)", options: ["2 nos", "4 nos"] },
                 { name: "Avocado", options: ["1 no", "2 nos"] },
@@ -228,7 +209,7 @@
                 { name: "Sweet Orange", options: ["3 nos", "4 nos"] },
                 { name: "Watermelon", options: ["1 no", "2 nos"] }
             ],
-            "MISC": [
+            "Misc": [
                 { name: "AA battery", options: ["10 nos", "20 nos"] },
                 { name: "Aata", options: ["1 kg", "2 kg"] },
                 { name: "Aloe vera gel", options: ["1 no", "2 nos"] },
@@ -327,24 +308,22 @@
             ]
         };
 
+        let customItems = { "Vegetables": [], "Fruits": [], "Misc": [] };
         let currentPage = 0;
         const categories = Object.keys(provisionsData);
         const pagesContainer = document.getElementById('pages-container');
 
-        // Added Emoji Icons to the titles
         const icons = {
-            "VEGETABLES": "🥦 🥕 🌽",
-            "FRUITS": "🍎 🍌 🍇",
-            "MISC": "🥚 🍞 🧴"
+            "Vegetables": "🥦 🥕 🌽",
+            "Fruits": "🍎 🍌 🍇",
+            "Misc": "🥚 🍞 🧴"
         };
 
         categories.forEach((cat, index) => {
             const catClass = (cat === "Vegetables") ? "cat-veg" : (cat === "Fruits") ? "cat-fruits" : "cat-misc";
             let pageHtml = `<div class="page" id="page-${index}">
                                 <div class="category-title ${catClass}">
-                                    <span>${icons[cat]}</span>
-                                    <span>${cat}</span>
-                                    <span>${icons[cat]}</span>
+                                    <span>${icons[cat]}</span><span>${cat}</span><span>${icons[cat]}</span>
                                 </div>`;
             
             provisionsData[cat].forEach((item, i) => {
@@ -362,9 +341,38 @@
                         </div>
                     </div>`;
             });
-            pageHtml += `</div>`;
+
+            pageHtml += `
+                <div class="add-section">
+                    <div style="font-weight:600; font-size:0.9em;">Add additional ${cat} not in the list:</div>
+                    <div class="add-controls">
+                        <input type="text" id="add-name-${index}" placeholder="Item name">
+                        <input type="text" id="add-qty-${index}" placeholder="Quantity">
+                        <button class="btn-add" onclick="handleAdd(${index})">Add</button>
+                    </div>
+                    <div id="add-feedback-${index}" class="added-feedback"></div>
+                </div>
+            </div>`;
+            
             pagesContainer.innerHTML += pageHtml;
         });
+
+        function handleAdd(idx) {
+            const cat = categories[idx];
+            const nameInp = document.getElementById(`add-name-${idx}`);
+            const qtyInp = document.getElementById(`add-qty-${idx}`);
+            const feedback = document.getElementById(`add-feedback-${idx}`);
+
+            if (nameInp.value && qtyInp.value) {
+                customItems[cat].push({ name: nameInp.value, qty: qtyInp.value });
+                feedback.innerText = `Added: ${nameInp.value} (${qtyInp.value})`;
+                nameInp.value = '';
+                qtyInp.value = '';
+                setTimeout(() => feedback.innerText = '', 3000);
+            } else {
+                alert("Please enter both name and quantity.");
+            }
+        }
 
         function toggleOther(id) {
             const select = document.getElementById(`select_${id}`);
@@ -376,7 +384,6 @@
             document.getElementById(`page-${currentPage}`).classList.remove('active');
             currentPage += step;
             document.getElementById(`page-${currentPage}`).classList.add('active');
-
             document.getElementById('btn-prev').style.visibility = (currentPage === 0) ? "hidden" : "visible";
             
             if (currentPage === categories.length - 1) {
@@ -401,24 +408,35 @@
 
             categories.forEach(cat => {
                 const catSumClass = (cat === "Vegetables") ? "sum-cat-veg" : (cat === "Fruits") ? "sum-cat-fruits" : "sum-cat-misc";
-                let catRows = '';
-                let catCount = 0;
+                let selectedForThisCat = [];
 
+                // 1. Collect standard items
                 provisionsData[cat].forEach((item, i) => {
                     const itemId = `${cat.replace(/\s/g, '')}_${i}`;
                     const select = document.getElementById(`select_${itemId}`);
                     let val = (select.value === "Other") ? document.getElementById(`other_${itemId}`).value : select.value;
                     
                     if (val && val !== "None") {
-                        catCount++;
-                        totalCount++;
-                        catRows += `<tr><td>${catCount}. ${item.name}</td><td>${val}</td></tr>`;
-                        hasData = true;
+                        selectedForThisCat.push({ name: item.name, qty: val });
                     }
                 });
-                
-                if (catRows) {
-                    body.innerHTML += `<tr class="${catSumClass}"><td colspan="2">${cat}</td></tr>` + catRows;
+
+                // 2. Add custom items
+                customItems[cat].forEach(item => {
+                    selectedForThisCat.push({ name: item.name, qty: item.qty });
+                });
+
+                // 3. Sort current category list alphabetically (Case-insensitive)
+                selectedForThisCat.sort((a, b) => a.name.localeCompare(b.name, undefined, {sensitivity: 'base'}));
+
+                if (selectedForThisCat.length > 0) {
+                    hasData = true;
+                    body.innerHTML += `<tr class="${catSumClass}"><td colspan="2">${cat}</td></tr>`;
+                    
+                    selectedForThisCat.forEach((item, index) => {
+                        totalCount++;
+                        body.innerHTML += `<tr><td>${index + 1}. ${item.name}</td><td>${item.qty}</td></tr>`;
+                    });
                 }
             });
 
@@ -433,13 +451,21 @@
             }
         }
 
-        async function shareAsImage() {
+	async function shareAsImage() {
             const target = document.getElementById('summary-wrap');
             const shareBtn = document.querySelector('.btn-share');
-            shareBtn.style.visibility = 'hidden';
+            // Select the "Back to Form" button specifically
+            const backBtn = document.querySelector('#summary-wrap button.btn-nav');
+
+            // 1. Hide both buttons temporarily from capture
+            if (shareBtn) shareBtn.style.visibility = 'hidden';
+            if (backBtn) backBtn.style.visibility = 'hidden';
 
             const canvas = await html2canvas(target, { scale: 2 });
-            shareBtn.style.visibility = 'visible';
+
+            // 2. Show the buttons again immediately after capture
+            if (shareBtn) shareBtn.style.visibility = 'visible';
+            if (backBtn) backBtn.style.visibility = 'visible';
 
             canvas.toBlob(async (blob) => {
                 const file = new File([blob], 'order.png', { type: 'image/png' });
