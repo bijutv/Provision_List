@@ -72,10 +72,12 @@
         .other-input { padding: 8px; border: 1px solid #27ae60; border-radius: 4px; display: none; width: 150px; margin-left: 5px; }
 
         .add-section { margin-top: 30px; padding: 20px; background: #fff; border: 2px dashed #ddd; border-radius: 10px; }
-        .add-controls { display: flex; gap: 10px; margin-top: 10px; }
-        .add-controls input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; flex: 1; }
+        .add-controls { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;}
+        .add-controls input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; flex: 1; min-width: 120px;}
+        
+        /* Mic and Add Buttons */
+        .btn-voice { background-color: #e74c3c; color: white; padding: 8px; border-radius: 5px; font-size: 1.2em; }
         .btn-add { background-color: #f39c12; color: white; padding: 8px 20px; border-radius: 5px; font-weight: bold; }
-        .added-feedback { font-size: 0.85em; color: #27ae60; margin-top: 5px; font-style: italic; min-height: 1.2em; }
 
         .nav-actions { text-align: center; margin-top: 40px; display: flex; justify-content: center; gap: 20px; }
         button { cursor: pointer; font-weight: bold; transition: 0.3s; border: none; }
@@ -94,6 +96,7 @@
         .sum-cat-fruits { background-color: #fdeaea; font-weight: bold; color: #c0392b; }
         .sum-cat-misc { background-color: #ebf5fb; font-weight: bold; color: #2980b9; }
         .total-row { font-weight: bold; background-color: #f2f2f2; }
+        .added-feedback { font-size: 0.85em; color: #27ae60; margin-top: 5px; font-style: italic; min-height: 1.2em; }
     </style>
 </head>
 
@@ -137,7 +140,7 @@
 
     <script>
         const provisionsData = {
-            "Vegetables": [
+            "VEGETABLES": [
                 { name: "Babycorn", options: ["1 packet", "2 packets"] },
                 { name: "Beans", options: ["0.5 kg", "1 kg"] },
                 { name: "Beetroot", options: ["3 nos", "4 nos"] },
@@ -186,7 +189,7 @@
                 { name: "Velliye Payarr", options: ["250g"] },
                 { name: "Zucchini", options: ["1 no.", "2 nos"] }
             ],
-            "Fruits": [
+            "FRUITS": [
                 { name: "Apple (Red)", options: ["2 nos", "4 nos"] },
                 { name: "Apple (Green)", options: ["2 nos", "4 nos"] },
                 { name: "Avocado", options: ["1 no", "2 nos"] },
@@ -209,7 +212,7 @@
                 { name: "Sweet Orange", options: ["3 nos", "4 nos"] },
                 { name: "Watermelon", options: ["1 no", "2 nos"] }
             ],
-            "Misc": [
+            "MISC": [
                 { name: "AA battery", options: ["10 nos", "20 nos"] },
                 { name: "Aata", options: ["1 kg", "2 kg"] },
                 { name: "Aloe vera gel", options: ["1 no", "2 nos"] },
@@ -221,9 +224,9 @@
                 { name: "Bakers Baking powder", options: ["1 packet", "2 packets"] },
                 { name: "Baking soda", options: ["2 packet", "4 packets"] },
                 { name: "Banjara's Kasturi turmeric", options: ["1 no", "2 nos"] },
-                { name: "Bedige chilli", options: ["1 kg", "2 kg"] },
                 { name: "Bhelpuri packet", options: ["1 no", "2 nos"] },
                 { name: "Black Cumin seeds", options: ["100g", "200g"] },
+				{ name: "Byadige chilli", options: ["1 kg", "2 kg"] },
                 { name: "Cappuccino powder", options: ["1 set", "2 sets"] },
                 { name: "Cardamom", options: ["100g", "200g"] },
                 { name: "Channa Dal", options: ["500g", "1 kg"] },
@@ -308,19 +311,19 @@
             ]
         };
 
-        let customItems = { "Vegetables": [], "Fruits": [], "Misc": [] };
+        let customItems = { "VEGETABLES": [], "FRUITS": [], "MISC": [] };
         let currentPage = 0;
         const categories = Object.keys(provisionsData);
         const pagesContainer = document.getElementById('pages-container');
 
         const icons = {
-            "Vegetables": "🥦 🥕 🌽",
-            "Fruits": "🍎 🍌 🍇",
-            "Misc": "🥚 🍞 🧴"
+            "VEGETABLES": "🥦 🥕 🌽",
+            "FRUITS": "🍎 🍌 🍇",
+            "MISC": "🥚 🍞 🧴"
         };
 
         categories.forEach((cat, index) => {
-            const catClass = (cat === "Vegetables") ? "cat-veg" : (cat === "Fruits") ? "cat-fruits" : "cat-misc";
+            const catClass = (cat === "VEGETABLES") ? "cat-veg" : (cat === "FRUITS") ? "cat-fruits" : "cat-misc";
             let pageHtml = `<div class="page" id="page-${index}">
                                 <div class="category-title ${catClass}">
                                     <span>${icons[cat]}</span><span>${cat}</span><span>${icons[cat]}</span>
@@ -344,10 +347,11 @@
 
             pageHtml += `
                 <div class="add-section">
-                    <div style="font-weight:600; font-size:0.9em;">Add additional ${cat} not in the list:</div>
+                    <div style="font-weight:600; font-size:0.9em;">🎤 Voice Add or Type additional ${cat}:</div>
                     <div class="add-controls">
                         <input type="text" id="add-name-${index}" placeholder="Item name">
                         <input type="text" id="add-qty-${index}" placeholder="Quantity">
+                        <button class="btn-voice" onclick="startVoice(${index})" title="Voice Input">🎤</button>
                         <button class="btn-add" onclick="handleAdd(${index})">Add</button>
                     </div>
                     <div id="add-feedback-${index}" class="added-feedback"></div>
@@ -356,6 +360,44 @@
             
             pagesContainer.innerHTML += pageHtml;
         });
+
+        // VOICE FUNCTION
+        function startVoice(idx) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Voice recognition is not supported in this browser. Please use Chrome or Safari.");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+
+            const feedback = document.getElementById(`add-feedback-${idx}`);
+            feedback.innerText = "Listening... speak now (e.g. 'Garlic one kg')";
+            feedback.style.color = "#e74c3c";
+
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript.toLowerCase();
+                feedback.innerText = "Heard: " + transcript;
+                feedback.style.color = "#27ae60";
+
+                // Intelligent split: find the first number
+                const match = transcript.match(/(.*?)(\d+.*)/);
+                if (match) {
+                    document.getElementById(`add-name-${idx}`).value = match[1].trim();
+                    document.getElementById(`add-qty-${idx}`).value = match[2].trim();
+                } else {
+                    document.getElementById(`add-name-${idx}`).value = transcript;
+                }
+            };
+
+            recognition.onerror = function() {
+                feedback.innerText = "Voice error. Try again.";
+            };
+        }
 
         function handleAdd(idx) {
             const cat = categories[idx];
@@ -407,10 +449,9 @@
             let hasData = false;
 
             categories.forEach(cat => {
-                const catSumClass = (cat === "Vegetables") ? "sum-cat-veg" : (cat === "Fruits") ? "sum-cat-fruits" : "sum-cat-misc";
+                const catSumClass = (cat === "VEGETABLES") ? "sum-cat-veg" : (cat === "FRUITS") ? "sum-cat-fruits" : "sum-cat-misc";
                 let selectedForThisCat = [];
 
-                // 1. Collect standard items
                 provisionsData[cat].forEach((item, i) => {
                     const itemId = `${cat.replace(/\s/g, '')}_${i}`;
                     const select = document.getElementById(`select_${itemId}`);
@@ -421,12 +462,10 @@
                     }
                 });
 
-                // 2. Add custom items
                 customItems[cat].forEach(item => {
                     selectedForThisCat.push({ name: item.name, qty: item.qty });
                 });
 
-                // 3. Sort current category list alphabetically (Case-insensitive)
                 selectedForThisCat.sort((a, b) => a.name.localeCompare(b.name, undefined, {sensitivity: 'base'}));
 
                 if (selectedForThisCat.length > 0) {
@@ -451,19 +490,16 @@
             }
         }
 
-	async function shareAsImage() {
+        async function shareAsImage() {
             const target = document.getElementById('summary-wrap');
             const shareBtn = document.querySelector('.btn-share');
-            // Select the "Back to Form" button specifically
             const backBtn = document.querySelector('#summary-wrap button.btn-nav');
 
-            // 1. Hide both buttons temporarily from capture
             if (shareBtn) shareBtn.style.visibility = 'hidden';
             if (backBtn) backBtn.style.visibility = 'hidden';
 
             const canvas = await html2canvas(target, { scale: 2 });
 
-            // 2. Show the buttons again immediately after capture
             if (shareBtn) shareBtn.style.visibility = 'visible';
             if (backBtn) backBtn.style.visibility = 'visible';
 
